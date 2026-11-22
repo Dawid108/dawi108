@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Szkoła</title>
+    <link rel="icon" href="dawi108.png" type="image/png">
+    <link rel="manifest" href="20251203_manifest.json">
+    <link rel="stylesheet" href="20260323_style.css">
+    <script src="script.js"></script>
+</head>
+
+<body>
+
+    <div id="game">
+
+        <div id="stats">
+            <div>Życia: <span id="life">9</span></div>
+            <div>Punkty: <span id="score">0</span></div>
+        </div>
+
+        <div class="category" id="category"></div>
+
+        <div class="question" id="question"></div>
+
+        <div id="answers"></div>
+
+        <div id="counter"></div>
+
+    </div>
+
+
+    <div id="endScreen" class="hidden">
+
+        <h2 id="endTitle"></h2>
+
+        <p>
+            Twój wynik:
+            <span id="finalScore"></span>
+        </p>
+
+        <p>
+            Twój rekord:
+            <span id="record"></span>
+        </p>
+
+        <p>
+            Suma punktów:
+            <span id="dawid108"></span>
+        </p>
+
+        <button onclick="newGame()">
+            Nowa Gra
+        </button>
+
+    </div>
+
+
+<script>
+
+// PYTANIA
+let questions = [
+  {cat:"Programowanie", q:"Czym jest rekurencja w informatyce?", a:"Sytuacją, w której funkcja, definicja lub algorytm odwołuje się do samej siebie aż do osiągnięcia warunku stop", b:"Procesem łączenia sąsiednich elementów tablicy w pary, czwórki oraz ósemki aż do całkowitego posortowania", c:"Sytuacją, w której program porównuje element środkowy tablicy z wartością minimalną oraz maksymalną", d:"Techniką polegającą na jednokrotnym przejściu przez listę i przeniesieniu piwotu na jej sam początek"},
+  {cat:"Programowanie", q:"Jaki przykład ilustruje rekurencję i dla jakiej strategii jest ona podstawową techniką?", a:"Przykładem jest ciąg Fibonacciego, a rekurencja stanowi podstawową technikę strategii dziel i zwyciężaj", b:"Przykładem jest sortowanie bąbelkowe, a rekurencja stanowi podstawową technikę podejścia kaskadowego", c:"Przykładem jest szukanie aplikacji w telefonie, a rekurencja stanowi podstawę prostych testów tablicowych", d:"Przykładem jest partycjonowanie danych, a rekurencja stanowi podstawową technikę przesuwania w prawo"},
+  {cat:"Programowanie", q:"Na czym polega strategia projektowania algorytmów „dziel i zwyciężaj”?", a:"Na rozbijaniu głównego problemu na mniejsze podproblemy, rozwiązywaniu ich oraz łączeniu otrzymanych wyników", b:"Na sprawdzaniu po kolei każdego elementu od pierwszego do ostatniego i przesuwaniu mniejszych wartości w lewo", c:"Na wyznaczaniu wyłącznie wartości maksymalnej w zbiorze i odrzucaniu wszystkich pozostałych mniejszych liczb", d:"Na scalaniu gotowych tablic w jedną strukturę bez wcześniejszego rozbijania zadania na mniejsze części"},
+  {cat:"Programowanie", q:"Które z poniższych algorytmów opierają się na strategii „dziel i zwyciężaj”?", a:"Algorytm quicksort (sortowanie szybkie) oraz wyszukiwanie binarne", b:"Sortowanie bąbelkowe oraz liniowe przeglądanie prostych list testowych", c:"Wyłącznie sortowanie bąbelkowe stosowane na małych zbiorach danych", d:"Tylko algorytmy bez warunku stop niewykorzystujące żadnego podziału"},
+  {cat:"Programowanie", q:"Na czym dokładnie polega działanie sortowania bąbelkowego?", a:"Na kolejnym sprawdzaniu sąsiednich elementów tablicy i przesuwaniu elementu mniejszego przed większy", b:"Na wyborze elementu rozdzielającego (piwotu) i przenoszeniu mniejszych danych na lewo, a większych na prawo", c:"Na stopniowym scalaniu elementów tablicy najpierw w pary, potem w czwórki, a następnie w ósemki", d:"Na wyznaczaniu elementu środkowego zbioru z zaokrągleniem w dół i zawężaniu obszaru poszukiwań"},
+  {cat:"Programowanie", q:"Przykład z życia: Tworzysz krótki skrypt testowy dla 8-elementowej tablicy i zależy Ci na jak najprostszym kodzie. Jakiego sortowania użyjesz?", a:"Sortowania bąbelkowego, ponieważ jest to prosta metoda dobrze sprawdzająca się w prostych testach", b:"Wyszukiwania binarnego, ponieważ najlepiej porządkuje małe zbiory danych bez użycia warunku stop", c:"Partycjonowania względem piwotu, ponieważ służy wyłącznie do prostych testów na kilku elementach", d:"Ciągu Fibonacciego, ponieważ automatycznie zamienia miejscami sąsiednie elementy w małych tablicach"},
+  {cat:"Programowanie", q:"Czym charakteryzuje się algorytm quicksort (sortowanie szybkie)?", a:"To bardzo efektywny algorytm oparty na zasadzie dziel i zwyciężaj, dzielący tablicę względem wybranego piwotu", b:"To prosta metoda używana tylko w małych testach, polegająca na przesuwaniu mniejszego elementu przed większy", c:"To algorytm szukania elementu w zbiorze poprzez zaokrąglanie środkowego indeksu zawsze w górę do całkowitej", d:"To metoda polegająca na łączeniu pojedynczych liczb w pary, potem czwórki i ósemki bez wyboru elementu osiowego"},
+  {cat:"Programowanie", q:"Przykład z życia: Sklep internetowy musi błyskawicznie posortować 500 000 zamówień według ceny. Jaką metodę warto wybrać zamiast sortowania bąbelkowego?", a:"Quicksort lub mergesort, ponieważ są to bardzo efektywne metody sortowania dużych zbiorów danych", b:"Sortowanie bąbelkowe, ponieważ wymaga najmniejszej liczby operacji przy pół miliona rekordów", c:"Wyszukiwanie binarne, ponieważ służy do bezpośredniego układania zamówień od najtańszego do najdroższego", d:"Wyłącznie prostą pętlę bez podziału problemu, ponieważ strategia dziel i zwyciężaj spowalnia duże bazy"},
+  {cat:"Programowanie", q:"Czym jest pivot w algorytmie quicksort?", a:"Wybranym elementem rozdzielającym, względem którego porządkuje się pozostałe dane w tablicy", b:"Ostatnim etapem scalania ósemek elementów w jedną w pełni posortowaną tablicę wynikową", c:"Wartością środkową wyznaczoną zawsze poprzez zaokrąglenie w dół podczas szukania aplikacji", d:"Warunkiem stop przerywającym działanie algorytmu, gdy dwa sąsiednie elementy są sobie równe"},
+  {cat:"Programowanie", q:"W jaki sposób rozmieszcza się elementy względem piwotu podczas działania quicksort?", a:"Wszystkie elementy mniejsze od piwotu trafiają na lewo od niego, a wszystkie większe na prawo", b:"Wszystkie elementy większe od piwotu trafiają na lewo od niego, a mniejsze są usuwane ze zbioru", c:"Sąsiednie elementy są łączone w pary po lewej stronie, a czwórki przenoszone na prawą stronę", d:"Elementy mniejsze zamieniają się miejscami tylko z elementem środkowym zaokrąglonym w dół"},
+  {cat:"Programowanie", q:"Czym jest partycjonowanie w kontekście algorytmów sortowania?", a:"Procesem dzielenia elementów tablicy na mniejsze i większe względem wybranego piwotu w quicksort", b:"Procesem łączenia posortowanych par elementów w czwórki oraz ósemki w algorytmie mergesort", c:"Procesem wyznaczania wartości minimalnej i maksymalnej na początku wyszukiwania binarnego", d:"Procesem sprawdzania, czy funkcja rekurencyjna osiągnęła już swój końcowy warunek stop"},
+  {cat:"Programowanie", q:"Przykład z życia: W algorytmie porządkującym listę wyników wybrałeś jedną liczbę jako punkt odniesienia i przerzuciłeś mniejsze wyniki na lewo, a większe na prawo. Jak nazywa się ten proces?", a:"Partycjonowaniem względem wybranego elementu rozdzielającego (piwotu)", b:"Scalaniem elementów w pary i czwórki w metodzie mergesort", c:"Wyznaczaniem elementu środkowego w wyszukiwaniu binarnym", d:"Przesuwaniem bąbelkowym sąsiednich elementów w prostym teście"},
+  {cat:"Programowanie", q:"Na czym polega algorytm mergesort (sortowanie przez scalanie)?", a:"Na stopniowym łączeniu elementów tablicy najpierw w pary, potem w czwórki, ósemki itd., aż do posortowanej całości", b:"Na wyborze jednego elementu rozdzielającego i przerzucaniu mniejszych liczb na lewo, a większych na prawo", c:"Na wielokrotnym porównywaniu wyłącznie dwóch pierwszych elementów tablicy aż do osiągnięcia warunku stop", d:"Na dzieleniu zbioru na połowy i odrzucaniu tej części, w której nie znajduje się szukana wartość"},
+  {cat:"Programowanie", q:"Przykład z życia: Masz posortować listę 500 uczniów szkoły alfabetycznie, łącząc najpierw pojedyncze nazwiska w pary, potem w czwórki, ósemki itd. Jakiego algorytmu używasz?", a:"Mergesort (sortowania przez scalanie)", b:"Sortowania bąbelkowego", c:"Wyszukiwania binarnego", d:"Partycjonowania względem piwotu"},
+  {cat:"Programowanie", q:"Gdzie najczęściej stosuje się wyszukiwanie binarne i na jakiej zasadzie się ono opiera?", a:"Stosuje się je głównie na bardzo dużych zbiorach danych i opiera się ono na zasadzie dziel i zwyciężaj", b:"Stosuje się je wyłącznie na kilku elementach w prostych testach i polega na zamianie sąsiednich liczb", c:"Stosuje się je do układania nieposortowanych tablic w pary i czwórki bez dzielenia problemu", d:"Stosuje się je w małych listach bez warunku stop, sprawdzając każdy rekord od początku do końca"},
+  {cat:"Programowanie", q:"Jaki praktyczny przykład zastosowania wyszukiwania binarnego wynika z Twoich notatek?", a:"Sprawdzanie, czy w telefonie znajduje się określona aplikacja", b:"Porządkowanie 8-elementowej tablicy w prostym teście jednostkowym", c:"Obliczanie kolejnych wyrazów ciągu Fibonacciego bez warunku stop", d:"Łączenie pojedynczych rekordów w czwórki i ósemki podczas scalania"},
+  {cat:"Programowanie", q:"Jakie są dwa pierwsze kroki algorytmu wyszukiwania binarnego?", a:"Określenie wartości minimalnej i maksymalnej w zbiorze, a następnie wyznaczenie wartości środkowej z zaokrągleniem w dół", b:"Wybór elementu rozdzielającego (piwotu) oraz przeniesienie wszystkich mniejszych wartości na lewą stronę tablicy", c:"Połączenie elementów tablicy w pary, a następnie scalenie ich w czwórki oraz ósemki aż do posortowania", d:"Porównanie pierwszego i drugiego elementu tablicy oraz przesunięcie mniejszego z nich przed większy"},
+  {cat:"Programowanie", q:"W jaki sposób zaokrągla się wartość środkową w algorytmie wyszukiwania binarnego?", a:"Zawsze w dół do liczby całkowitej", b:"Zawsze w górę do najbliższej liczby parzystej", c:"Zgodnie z zasadami matematyki od połowy w górę", d:"Nie zaokrągla się jej, pozostawiając ułamek dziesiętny"},
+  {cat:"Programowanie", q:"Co robi algorytm wyszukiwania binarnego, gdy szukana wartość jest większa od elementu środkowego?", a:"Zmienia wartość minimum tablicy na wartość środkową i ponawia wyszukiwanie", b:"Zmienia wartość maksimum tablicy na wartość środkową i ponawia wyszukiwanie", c:"Natychmiast przerywa wyszukiwanie i zwraca element środkowy jako wynik", d:"Przenosi element środkowy na lewo od piwotu i scala tablicę w czwórki"},
+  {cat:"Programowanie", q:"Przykład z życia: Szukasz konkretnej aplikacji w ogromnym spisie. Sprawdziłeś środek listy i okazało się, że szukana nazwa znajduje się wcześniej (jest mniejsza od środkowej). Co robi wyszukiwanie binarne?", a:"Zmienia wartość maksimum na wartość środkową i ponawia wyszukiwanie w zawężonym obszarze", b:"Zmienia wartość minimum na wartość środkową i sprawdza drugą połowę listy", c:"Przerywa działanie programu, ponieważ aplikacja nie znajduje się na środku", d:"Zamienia miejscami sąsiednie aplikacje i rozpoczyna sortowanie bąbelkowe"}
+];
+
+let current = 0;
+let life = 9;
+let score = 0;
+let used = [];
+let maxQ = questions.length;
+
+let record =
+    localStorage.getItem("szkola") || 0;
+
+let dawid108 =
+    localStorage.getItem("dawid108") || 0;
+
+let programowanie =
+    localStorage.getItem("programowanie") || 0;
+
+
+// NOWA GRA
+function newGame(){
+
+    life = 9;
+    score = 0;
+    used = [];
+
+    document
+        .getElementById("endScreen")
+        .classList.add("hidden");
+
+    document
+        .getElementById("game")
+        .classList.remove("hidden");
+
+    updateStats();
+
+    nextQuestion();
+}
+
+
+// AKTUALIZACJA STATYSTYK
+function updateStats(){
+
+    document.getElementById("life").innerText = life;
+
+    document.getElementById("score").innerText = score;
+
+}
+
+
+// NASTĘPNE PYTANIE
+function nextQuestion(){
+
+    if(used.length === maxQ){
+        return win();
+    }
+
+    let id;
+
+    do{
+        id =
+            Math.floor(
+                Math.random() * maxQ
+            );
+    }
+
+    while(used.includes(id));
+
+    used.push(id);
+
+    current = questions[id];
+
+
+    document
+        .getElementById("category")
+        .innerText = current.cat;
+
+    document
+        .getElementById("question")
+        .innerText = current.q;
+
+
+    document
+        .getElementById("counter")
+        .innerText =
+        "Pytanie " +
+        used.length +
+        " / " +
+        maxQ;
+
+
+    // Mieszanie odpowiedzi
+
+    let arr = [
+
+        {
+            txt: current.a,
+            correct: true
+        },
+
+        {
+            txt: current.b,
+            correct: false
+        },
+
+        {
+            txt: current.c,
+            correct: false
+        },
+
+        {
+            txt: current.d,
+            correct: false
+        }
+
+    ];
+
+
+    arr.sort(
+        () => Math.random() - 0.5
+    );
+
+
+    let ansDiv =
+        document.getElementById("answers");
+
+    ansDiv.innerHTML = "";
+
+
+    arr.forEach(a => {
+
+        let btn =
+            document.createElement("div");
+
+        btn.classList.add("btn");
+
+        btn.innerText = a.txt;
+
+        btn.onclick =
+            () => answer(a.correct, btn);
+
+        ansDiv.appendChild(btn);
+
+    });
+
+}
+
+
+// ODPOWIEDŹ
+function answer(correct, btn){
+
+    let buttons =
+        document.querySelectorAll(".btn");
+
+    buttons.forEach(
+        b => b.style.pointerEvents = "none"
+    );
+
+
+    if(correct){
+
+        btn.classList.add("correct");
+
+        score++;
+
+
+        dawid108 =
+            parseInt(dawid108) + 11;
+
+        localStorage.setItem(
+            "dawid108",
+            dawid108
+        );
+
+
+        programowanie =
+            parseInt(programowanie) + 11;
+
+        localStorage.setItem(
+            "programowanie",
+            programowanie
+        );
+
+
+        updateStats();
+
+
+        setTimeout(
+            () => nextQuestion(),
+            1500
+        );
+
+
+    }else{
+
+        btn.classList.add("wrong");
+
+
+        // Pokaż poprawną odpowiedź
+
+        buttons.forEach(b => {
+
+            if(
+                b.innerText === current.a
+            ){
+                b.classList.add("correct");
+            }
+
+        });
+
+
+        life--;
+
+        updateStats();
+
+
+        if(life <= 0){
+
+            setTimeout(
+                () => gameOver(),
+                6000
+            );
+
+        }else{
+
+            setTimeout(
+                () => nextQuestion(),
+                5000
+            );
+
+        }
+
+    }
+
+}
+
+
+// WYGRANA
+function win(){
+
+    document
+        .getElementById("game")
+        .classList.add("hidden");
+
+    document
+        .getElementById("endScreen")
+        .classList.remove("hidden");
+
+    document
+        .getElementById("endTitle")
+        .innerText =
+        "Wygrałeś!";
+
+    endScreen();
+
+}
+
+
+// KONIEC GRY
+function gameOver(){
+
+    document
+        .getElementById("game")
+        .classList.add("hidden");
+
+    document
+        .getElementById("endScreen")
+        .classList.remove("hidden");
+
+    document
+        .getElementById("endTitle")
+        .innerText =
+        "Koniec gry";
+
+    endScreen();
+
+}
+
+
+// EKRAN KOŃCOWY
+function endScreen(){
+
+    document
+        .getElementById("finalScore")
+        .innerText = score;
+
+
+    if(score > record){
+
+        record = score;
+
+        localStorage.setItem(
+            "szkola",
+            record
+        );
+
+    }
+
+
+    document
+        .getElementById("record")
+        .innerText = record;
+
+
+    document
+        .getElementById("dawid108")
+        .innerText = dawid108;
+
+}
+
+
+newGame();
+
+</script>
+
+</body>
+</html>
