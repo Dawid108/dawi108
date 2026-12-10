@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Szkoła</title>
+    <link rel="icon" href="dawi108.png" type="image/png">
+    <link rel="manifest" href="20251203_manifest.json">
+    <link rel="stylesheet" href="20260323_style.css">
+    <script src="script.js"></script>
+</head>
+
+<body>
+
+    <div id="game">
+
+        <div id="stats">
+            <div>Życia: <span id="life">9</span></div>
+            <div>Punkty: <span id="score">0</span></div>
+        </div>
+
+        <div class="category" id="category"></div>
+
+        <div class="question" id="question"></div>
+
+        <div id="answers"></div>
+
+        <div id="counter"></div>
+
+    </div>
+
+
+    <div id="endScreen" class="hidden">
+
+        <h2 id="endTitle"></h2>
+
+        <p>
+            Twój wynik:
+            <span id="finalScore"></span>
+        </p>
+
+        <p>
+            Twój rekord:
+            <span id="record"></span>
+        </p>
+
+        <p>
+            Suma punktów:
+            <span id="dawid108"></span>
+        </p>
+
+        <button onclick="newGame()">
+            Nowa Gra
+        </button>
+
+    </div>
+
+
+<script>
+
+// PYTANIA
+let questions = [
+  {cat:"Biologia", q:"Czym jest dziedziczenie jednogenowe?", a:"1 cecha zależy od 1 genu", b:"1 gen wpływa na wiele cech", c:"Kilka genów tworzy 1 cechę", d:"1 cecha zależy od 2 genów"},
+  {cat:"Biologia", q:"Na czym polega dominacja pełna?", a:"Allel dominujący całkiem przykrywa recesywny; heterozygota wygląda jak homozygota dominująca", b:"Żaden allel nie dominuje w pełni; heterozygota ma cechę pośrednią między obiema homozygotami", c:"Oba allele działają równocześnie i dają w heterozygocie dwa zupełnie różne osobne białka", d:"Allel recesywny całkiem przykrywa dominujący; heterozygota wygląda jak homozygota recesywna"},
+  {cat:"Biologia", q:"Na czym polega dominacja niepełna?", a:"Żaden allel nie dominuje w pełni; heterozygota ma cechę pośrednią między obiema homozygotami", b:"Allel dominujący całkiem przykrywa recesywny; heterozygota wygląda jak homozygota dominująca", c:"Oba allele działają równocześnie i dają w heterozygocie dwa zupełnie różne osobne białka", d:"Jeden allel blokuje ekspresję innego genu; heterozygota wygląda jak homozygota dominująca"},
+  {cat:"Biologia", q:"Czym charakteryzuje się kodominacja?", a:"Oba allele działają równocześnie i dają w heterozygocie dwa osobne białka", b:"Żaden allel nie dominuje w pełni, a heterozygota ma cechę całkiem pośrednią", c:"Allel dominujący całkiem przykrywa recesywny u każdego osobnika w populacji", d:"Jeden gen występuje w co najmniej trzech różnych wersjach u tej samej osoby"},
+  {cat:"Biologia", q:"Czym są allele wielokrotne?", a:"Ten sam gen ma co najmniej 3 różne wersje (allele)", b:"Różne geny mają dokładnie 2 identyczne wersje (allele)", c:"Ten sam chromosom ma co najmniej 3 różne kopie genów", d:"Różne białka powstają z 1 wersji tego samego genu"},
+  {cat:"Biologia", q:"Czym jest dziedziczenie wielogenowe?", a:"Na 1 cechę wpływa kilka współpracujących genów", b:"Kilka cech zależy od 1 współpracującego genu", c:"Na 1 cechę wpływa tylko 1 dominujący gen", d:"Kilka genów blokuje działanie 1 genu głównego"},
+  {cat:"Biologia", q:"Jak działają geny kumulatywne?", a:"Kilka genów wpływa na 1 cechę, a ich efekty się sumują (np. masa, wzrost, kolor skóry)", b:"Dwa różne geny muszą współdziałać, aby w ogóle pojawiła się 1 określona cecha", c:"Jeden główny gen sumuje działanie pozostałych genów w komórce (np. wzrok, słuch)", d:"Kilka genów osłabia 1 cechę, a ich efekty wzajemnie się znoszą w pokoleniu"},
+  {cat:"Biologia", q:"Czym są geny dopełniające się?", a:"Do powstania 1 cechy potrzebne są 2 różne geny", b:"Do powstania 2 cech potrzebny jest 1 wspólny gen", c:"Do powstania 1 cechy wystarcza 1 zmutowany gen", d:"Do powstania 2 cech potrzebne są 3 różne geny"},
+  {cat:"Biologia", q:"Czym jest crossing-over?", a:"Wymiana fragmentów między chromosomami podczas mejozy, co daje większą różnorodność u potomstwa", b:"Podział kompletu chromosomów między komórki podczas mitozy, co daje identyczne kopie u potomstwa", c:"Wymiana odcinków DNA między chromosomami podczas interfazy, co usuwa błędy u potomstwa", d:"Łączenie się dwóch chromosomów podczas zapłodnienia, co zmniejsza zmienność u potomstwa"},
+  {cat:"Biologia", q:"Czym jest kariotyp?", a:"Komplet chromosomów w komórce danego organizmu", b:"Zestaw wszystkich genów w jądrze danego organizmu", c:"Liczba podziałów komórkowych u danego organizmu", d:"Komplet białek enzymatycznych w komórce organizmu"},
+  {cat:"Biologia", q:"Czym są cechy sprzężone z płcią?", a:"Cechy zależne od genów na chromosomach płci (głównie X)", b:"Cechy zależne od hormonów płciowych wydzielanych po urodzeniu", c:"Cechy zależne od genów wyłącznie na autosomach (głównie 1)", d:"Cechy zależne od liczby chromosomów w komórkach rozrodczych"},
+  {cat:"Biologia", q:"Czym jest zmienność organizmów?", a:"Różnice między osobnikami tego samego gatunku", b:"Podobieństwa między osobnikami różnych gatunków", c:"Różnice między komórkami tego samego narządu", d:"Zmiany zachodzące w budowie pojedynczego białka"},
+  {cat:"Biologia", q:"Czym jest rekombinacja?", a:"Powstawanie nowych kombinacji alleli w genotypie", b:"Powstawanie nowych mutacji punktowych w białku", c:"Zanikanie starych wersji genów w całym gatunku", d:"Powielanie identycznych kopii chromosomu w jądrze"},
+  {cat:"Biologia", q:"Czym jest mutacja?", a:"Nagła i trwała zmiana w materiale genetycznym", b:"Powolna i odwracalna zmiana w budowie białka", c:"Nagła i chwilowa zmiana w wyglądzie osobnika", d:"Naturalna i stała wymiana genów między gatunkami"},
+  {cat:"Biologia", q:"Czym jest transformacja nowotworowa?", a:"Zmiana w materiale genetycznym, przez którą prawidłowa komórka staje się nowotworowa", b:"Zmiana w środowisku komórki, przez którą komórka nowotworowa staje się zdrowa", c:"Zmiana w liczbie chromosomów, przez którą komórka dzieli się wolniej niż zwykle", d:"Zmiana w budowie błony komórkowej, przez którą komórka traci cały materiał DNA"}
+];
+
+let current = 0;
+let life = 9;
+let score = 0;
+let used = [];
+let maxQ = questions.length;
+
+let record =
+    localStorage.getItem("szkola") || 0;
+
+let dawid108 =
+    localStorage.getItem("dawid108") || 0;
+
+let biologia =
+    localStorage.getItem("biologia") || 0;
+
+
+// NOWA GRA
+function newGame(){
+
+    life = 9;
+    score = 0;
+    used = [];
+
+    document
+        .getElementById("endScreen")
+        .classList.add("hidden");
+
+    document
+        .getElementById("game")
+        .classList.remove("hidden");
+
+    updateStats();
+
+    nextQuestion();
+}
+
+
+// AKTUALIZACJA STATYSTYK
+function updateStats(){
+
+    document.getElementById("life").innerText = life;
+
+    document.getElementById("score").innerText = score;
+
+}
+
+
+// NASTĘPNE PYTANIE
+function nextQuestion(){
+
+    if(used.length === maxQ){
+        return win();
+    }
+
+    let id;
+
+    do{
+        id =
+            Math.floor(
+                Math.random() * maxQ
+            );
+    }
+
+    while(used.includes(id));
+
+    used.push(id);
+
+    current = questions[id];
+
+
+    document
+        .getElementById("category")
+        .innerText = current.cat;
+
+    document
+        .getElementById("question")
+        .innerText = current.q;
+
+
+    document
+        .getElementById("counter")
+        .innerText =
+        "Pytanie " +
+        used.length +
+        " / " +
+        maxQ;
+
+
+    // Mieszanie odpowiedzi
+
+    let arr = [
+
+        {
+            txt: current.a,
+            correct: true
+        },
+
+        {
+            txt: current.b,
+            correct: false
+        },
+
+        {
+            txt: current.c,
+            correct: false
+        },
+
+        {
+            txt: current.d,
+            correct: false
+        }
+
+    ];
+
+
+    arr.sort(
+        () => Math.random() - 0.5
+    );
+
+
+    let ansDiv =
+        document.getElementById("answers");
+
+    ansDiv.innerHTML = "";
+
+
+    arr.forEach(a => {
+
+        let btn =
+            document.createElement("div");
+
+        btn.classList.add("btn");
+
+        btn.innerText = a.txt;
+
+        btn.onclick =
+            () => answer(a.correct, btn);
+
+        ansDiv.appendChild(btn);
+
+    });
+
+}
+
+
+// ODPOWIEDŹ
+function answer(correct, btn){
+
+    let buttons =
+        document.querySelectorAll(".btn");
+
+    buttons.forEach(
+        b => b.style.pointerEvents = "none"
+    );
+
+
+    if(correct){
+
+        btn.classList.add("correct");
+
+        score++;
+
+
+        dawid108 =
+            parseInt(dawid108) + 12;
+
+        localStorage.setItem(
+            "dawid108",
+            dawid108
+        );
+
+
+        biologia =
+            parseInt(biologia) + 12;
+
+        localStorage.setItem(
+            "biologia",
+            biologia
+        );
+
+
+        updateStats();
+
+
+        setTimeout(
+            () => nextQuestion(),
+            1500
+        );
+
+
+    }else{
+
+        btn.classList.add("wrong");
+
+
+        // Pokaż poprawną odpowiedź
+
+        buttons.forEach(b => {
+
+            if(
+                b.innerText === current.a
+            ){
+                b.classList.add("correct");
+            }
+
+        });
+
+
+        life--;
+
+        updateStats();
+
+
+        if(life <= 0){
+
+            setTimeout(
+                () => gameOver(),
+                6000
+            );
+
+        }else{
+
+            setTimeout(
+                () => nextQuestion(),
+                5000
+            );
+
+        }
+
+    }
+
+}
+
+
+// WYGRANA
+function win(){
+
+    document
+        .getElementById("game")
+        .classList.add("hidden");
+
+    document
+        .getElementById("endScreen")
+        .classList.remove("hidden");
+
+    document
+        .getElementById("endTitle")
+        .innerText =
+        "Wygrałeś!";
+
+    endScreen();
+
+}
+
+
+// KONIEC GRY
+function gameOver(){
+
+    document
+        .getElementById("game")
+        .classList.add("hidden");
+
+    document
+        .getElementById("endScreen")
+        .classList.remove("hidden");
+
+    document
+        .getElementById("endTitle")
+        .innerText =
+        "Koniec gry";
+
+    endScreen();
+
+}
+
+
+// EKRAN KOŃCOWY
+function endScreen(){
+
+    document
+        .getElementById("finalScore")
+        .innerText = score;
+
+
+    if(score > record){
+
+        record = score;
+
+        localStorage.setItem(
+            "szkola",
+            record
+        );
+
+    }
+
+
+    document
+        .getElementById("record")
+        .innerText = record;
+
+
+    document
+        .getElementById("dawid108")
+        .innerText = dawid108;
+
+}
+
+
+newGame();
+
+</script>
+
+</body>
+</html>
