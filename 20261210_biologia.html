@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Szkoła</title>
+    <link rel="icon" href="dawi108.png" type="image/png">
+    <link rel="manifest" href="20251203_manifest.json">
+    <link rel="stylesheet" href="20260323_style.css">
+    <script src="script.js"></script>
+</head>
+
+<body>
+
+    <div id="game">
+
+        <div id="stats">
+            <div>Życia: <span id="life">9</span></div>
+            <div>Punkty: <span id="score">0</span></div>
+        </div>
+
+        <div class="category" id="category"></div>
+
+        <div class="question" id="question"></div>
+
+        <div id="answers"></div>
+
+        <div id="counter"></div>
+
+    </div>
+
+
+    <div id="endScreen" class="hidden">
+
+        <h2 id="endTitle"></h2>
+
+        <p>
+            Twój wynik:
+            <span id="finalScore"></span>
+        </p>
+
+        <p>
+            Twój rekord:
+            <span id="record"></span>
+        </p>
+
+        <p>
+            Suma punktów:
+            <span id="dawid108"></span>
+        </p>
+
+        <button onclick="newGame()">
+            Nowa Gra
+        </button>
+
+    </div>
+
+
+<script>
+
+// PYTANIA
+let questions = [
+{cat:"Biologia", q:"Czego dotyczą mutacje genowe?", a:"Zmian zachodzących w pojedynczych nukleotydach DNA", b:"Zmian obejmujących całe zestawy chromosomów w komórce", c:"Błędnego rozdziału całych chromosomów podczas mejozy", d:"Przeniesienia fragmentu chromosomu na inny chromosom"},
+  {cat:"Biologia", q:"Czego dotyczą mutacje chromosomowe?", a:"Budowy lub liczby chromosomów", b:"Wyłącznie pojedynczych nukleotydów DNA", c:"Wyłącznie kolejności aminokwasów w białku", d:"Wyłącznie błędów podczas transkrypcji mRNA"},
+  {cat:"Biologia", q:"Co jest najczęstszą przyczyną mutacji chromosomowych?", a:"Błędy w czasie podziałów komórkowych oraz czynniki mutagenne zaburzające te podziały", b:"Zbyt niska temperatura otoczenia oraz niedobór witamin w codziennej diecie organizmu", c:"Brak enzymów trawiennych w układzie pokarmowym oraz zbyt mała ilość wypijanej wody", d:"Zbyt szybkie tempo oddychania komórkowego w mitochondriach podczas wysiłku fizycznego"},
+  {cat:"Biologia", q:"Jaka sekwencja mRNA powstaje w wyniku transkrypcji z nici matrycowej DNA: A A A A T A C G T G C A?", a:"U U U U A U G C A C G U", b:"T T T T A T G C A C G T", c:"A A A A U A C G U G C A", d:"C G C G T A G C A T G C"},
+  {cat:"Biologia", q:"Jaki łańcuch aminokwasów powstaje w wyniku translacji mRNA z podanego schematu transkrypcji?", a:"Phe – Tyr – Ala – Arg", b:"Trp – Ser – Val – Leu", c:"Met – Gly – Pro – His", d:"Lys – Asn – Glu – Gln"},
+  {cat:"Biologia", q:"Jak powstają mutacje chromosomowe strukturalne?", a:"Na skutek pękania chromosomów, a następnie błędnego połączenia fragmentów", b:"Na skutek zwielokrotnienia całych genomów podczas podziału komórki", c:"Na skutek utraty jednego całego chromosomu z gamety przed zapłodnieniem", d:"Na skutek połączenia dwóch komórek jajowych w trakcie zapłodnienia"},
+  {cat:"Biologia", q:"Czym jest delecja chromosomowa?", a:"Utratą fragmentu chromosomu", b:"Podwojeniem fragmentu chromosomu", c:"Odwróceniem fragmentu o 180 stopni", d:"Przeniesieniem fragmentu chromosomu"},
+  {cat:"Biologia", q:"Czym jest duplikacja chromosomowa?", a:"Podwojeniem fragmentu chromosomu", b:"Utratą fragmentu chromosomu", c:"Odwróceniem fragmentu o 180 stopni", d:"Oderwaniem końca chromosomu"},
+  {cat:"Biologia", q:"Czym jest translokacja chromosomowa?", a:"Przeniesieniem fragmentu z jednego chromosomu na inny, niehomologiczny chromosom", b:"Podwojeniem fragmentu w obrębie tego samego chromosomu i przesunięciem go obok", c:"Utratą środkowego odcinka chromosomu i ponownym połączeniem jego końców", d:"Odwróceniem odcinka chromosomu o 180 stopni bez zmiany jego położenia"},
+  {cat:"Biologia", q:"Czym jest inwersja chromosomowa?", a:"Odwróceniem fragmentu chromosomu o 180°", b:"Utratą fragmentu chromosomu podczas podziału", c:"Podwojeniem fragmentu chromosomu w komórce", d:"Przeniesieniem fragmentu na inny chromosom"},
+  {cat:"Biologia", q:"Jak najczęściej powstają mutacje chromosomowe liczbowe?", a:"Na skutek zaburzenia rozdziału chromosomów w trakcie podziałów komórkowych", b:"Na skutek pękania chromosomów i zamiany ich końców między chromosomami", c:"Na skutek zmiany pojedynczego nukleotydu w nici matrycowej DNA", d:"Na skutek nieprawidłowego przepisywania informacji genetycznej na mRNA"},
+  {cat:"Biologia", q:"Ile chromosomów będzie miała zygota powstała po zapłodnieniu w wyniku trisomii (n + 1)?", a:"47 chromosomów", b:"45 chromosomów", c:"46 chromosomów", d:"92 chromosomy"},
+  {cat:"Biologia", q:"Co zachodzi w gametach przy trisomii (n + 1) i monosomii (n - 1) według notatki?", a:"Do jednej gamety trafiają dwa chromosomy z pary (47 w zygocie), a do drugiej ani jeden (45 w zygocie)", b:"Do obu gamet trafia po jednym dodatkowym chromosomie z każdej pary, co daje zygotę z 92 chromosomami", c:"W obu gametach brakuje po jednym chromosomie z każdej pary, przez co zygota ma 44 chromosomy", d:"Gamety dzielą się bez utraty materiału genetycznego, więc zygota zawsze zachowuje 46 chromosomów"},
+  {cat:"Biologia", q:"Na czym polega poliploidalność i jak wygląda u ludzi oraz u roślin (np. truskawek)?", a:"Polega na zwielokrotnieniu całych genomów (3n, 4n, 5n...); u ludzi jest śmiertelna, u roślin częsta", b:"Polega na utracie jednego chromosomu z pary (n - 1); u ludzi jest częsta, u roślin zawsze śmiertelna", c:"Polega na odwróceniu fragmentu chromosomu o 180°; u ludzi nie daje objawów, u roślin powoduje karłowatość", d:"Polega na zamianie pojedynczego nukleotydu w DNA; u ludzi jest nieszkodliwa, u roślin wywołuje bielactwo"},
+  {cat:"Biologia", q:"Jakie komórki zestawiono na schemacie przy poliploidalności (obok zdjęcia truskawek)?", a:"Komórkę diploidalną (2n) oraz komórkę tetraploidalną (4n)", b:"Komórkę haploidalną (1n) oraz komórkę triploidalną (3n)", c:"Komórkę diploidalną (2n) oraz komórkę heksaploidalną (6n)", d:"Komórkę somatyczną (46) oraz komórkę rozrodczą (23)"},
+  {cat:"Biologia", q:"Od czego zależy sposób dziedziczenia chorób jednogenowych człowieka?", a:"Od tego, czy są sprzężone z płcią, oraz czy nieprawidłowy allel jest recesywny czy dominujący", b:"Od tego, czy występują w komórkach nerwowych czy mięśniowych oraz od wieku pacjenta", c:"Od tego, czy są wywołane trisomią czy monosomią oraz od liczby chromosomów Y", d:"Od tego, czy dotyczą układu krwionośnego czy oddechowego oraz od diety chorego"},
+  {cat:"Biologia", q:"Dlaczego choroby recesywne sprzężone z płcią ujawniają się przede wszystkim u mężczyzn?", a:"Ponieważ mają oni tylko jeden chromosom X i jedną wersję genu", b:"Ponieważ mają oni dwa chromosomy X i dwa allele recesywne", c:"Ponieważ ich chromosom Y przenosi allele recesywne wszystkich genów", d:"Ponieważ u kobiet allele recesywne nigdy nie występują na chromosomie X"},
+  {cat:"Biologia", q:"Jaki jest skutek mutacji powodującej hemofilię i jak wpływa ona na krwawienie?", a:"Brak czynnika krzepnięcia inicjującego kolejne etapy tworzenia skrzepu; utrudnione krzepnięcie i dłuższe krwawienie", b:"Nadmiar czynników krzepnięcia przyspieszający powstawanie skrzepu; szybsze krzepnięcie i brak krwawień", c:"Brak barwnika w komórkach siatkówki oka; trudność z odróżnianiem barwy zielonej i czerwonej", d:"Odkładanie się nieprawidłowej huntingtyny w mózgu; obumieranie neuronów i zaburzenia ruchowe"},
+  {cat:"Biologia", q:"Co powoduje mutacja w daltonizmie (ślepocie barw) i jakich barw najczęściej nie rozróżniają chorzy?", a:"Nieprawidłową budowę lub brak barwnika w komórkach siatkówki oka; najczęściej barwy zielonej i czerwonej", b:"Brak jednego z czynników krzepnięcia we krwi; najczęściej krwawień z nosa i dziąseł po skaleczeniu", c:"Zaburzenie pracy gruczołów śluzowych w oskrzelikach; najczęściej duszności i nawracających infekcji", d:"Odkładanie się białka w mózgu po 35. roku życia; najczęściej barwy niebieskiej i żółtej"},
+  {cat:"Biologia", q:"Jak dziedziczone są choroby jednogenowe niesprzężone z płcią i kto choruje przy allelach recesywnych oraz dominujących?", a:"Zgodnie z prawami Mendla (nie zależą od płci): recesywne – tylko homozygoty recesywne (heterozygoty to nosiciele); dominujące – homozygoty dominujące i heterozygoty", b:"Niezgodnie z prawami Mendla (zależą od płci): recesywne – tylko heterozygoty; dominujące – wyłącznie homozygoty recesywne będące nosicielami allelu", c:"Zgodnie z prawami Mendla (nie zależą od płci): recesywne – wszystkie heterozygoty i homozygoty dominujące; dominujące – tylko homozygoty recesywne", d:"Wyłącznie w linii męskiej: choroby recesywne ujawniają się u każdego nosiciela jednego allelu, a choroby dominujące tylko u homozygot recesywnych"},
+  {cat:"Biologia", q:"Jaki jest mechanizm i objawy mukowiscydozy (choroby recesywnej niesprzężonej z płcią)?", a:"Zaburzenie gruczołów śluzowych, gęsty i lepki śluz blokujący oskrzeliki, niewydolność oddechowa i pokarmowa, duszności, częste infekcje i liczne bakterie w śluzie", b:"Brak czynnika krzepnięcia we krwi, utrudnione tworzenie skrzepu, wydłużony czas krwawienia po skaleczeniu oraz obfite krwotoki przy drobnych urazach", c:"Odkładanie się huntingtyny w mózgu, obumieranie komórek nerwowych, objawy w wieku 35–50 lat, zaburzenia ruchowe, psychiczne i otępienie umysłowe", d:"Obecność dodatkowego chromosomu w 21. parze, skośne oczy, fałdy skórne na powiekach, płaski profil twarzy, krótkie kończyny i wady serca"},
+  {cat:"Biologia", q:"Jaki jest przebieg, wiek wystąpienia objawów i metoda oceny zmian w chorobie Huntingtona?", a:"Wadliwa huntingtyna odkłada się w mózgu i niszczy neurony; objawy (ruchowe, psychiczne, otępienie) w wieku 35–50 lat, zmiany ocenia się przez MRI (str. 61)", b:"Gęsty śluz zatyka oskrzeliki i prowadzi do infekcji; objawy występują od urodzenia w niemowlęctwie, zmiany ocenia się za pomocą zdjęcia RTG klatki piersiowej", c:"Brak barwnika w siatkówce oka upośledza widzenie barw; objawy pojawiają się w dzieciństwie, zmiany ocenia się wyłącznie poprzez badanie krwi", d:"Dodatkowy chromosom w 21. parze zaburza rozwój; objawy ujawniają się dopiero po 50. roku życia, zmiany ocenia się za pomocą EKG serca"},
+  {cat:"Biologia", q:"Jaki jest kariotyp, rodzaj mutacji i charakterystyczne cechy w zespole Downa?", a:"Kariotyp 47, XY + 21 lub 47, XX + 21; trisomia 21. pary; skośne oczy, fałdy na powiekach, płaski profil, krótkie kończyny, często wady serca/narządów i niepełnosprawność intelektualna; dzieci mają też zdolności (np. malarskie)", b:"Kariotyp 45, X0 lub 47, XXX; monosomia 21. pary; bardzo wysoki wzrost, długie kończyny, brak zmian w narządach wewnętrznych i zawsze brak jakiejkolwiek niepełnosprawności intelektualnej", c:"Kariotyp 46, XY lub 46, XX z translokacją w 5. parze; delecja fragmentu chromosomu; objawy wyłącznie psychiczne pojawiające się po 35. roku życia bez zmian w wyglądzie twarzy", d:"Kariotyp 47, XXY lub 47, XYY; poliploidalność 3n; gęsty śluz w oskrzelikach i zaburzenia krzepnięcia krwi od urodzenia, bez wpływu na rysy twarzy ani rozwój"}
+];
+
+let current = 0;
+let life = 9;
+let score = 0;
+let used = [];
+let maxQ = questions.length;
+
+let record =
+    localStorage.getItem("szkola") || 0;
+
+let dawid108 =
+    localStorage.getItem("dawid108") || 0;
+
+let biologia =
+    localStorage.getItem("biologia") || 0;
+
+
+// NOWA GRA
+function newGame(){
+
+    life = 9;
+    score = 0;
+    used = [];
+
+    document
+        .getElementById("endScreen")
+        .classList.add("hidden");
+
+    document
+        .getElementById("game")
+        .classList.remove("hidden");
+
+    updateStats();
+
+    nextQuestion();
+}
+
+
+// AKTUALIZACJA STATYSTYK
+function updateStats(){
+
+    document.getElementById("life").innerText = life;
+
+    document.getElementById("score").innerText = score;
+
+}
+
+
+// NASTĘPNE PYTANIE
+function nextQuestion(){
+
+    if(used.length === maxQ){
+        return win();
+    }
+
+    let id;
+
+    do{
+        id =
+            Math.floor(
+                Math.random() * maxQ
+            );
+    }
+
+    while(used.includes(id));
+
+    used.push(id);
+
+    current = questions[id];
+
+
+    document
+        .getElementById("category")
+        .innerText = current.cat;
+
+    document
+        .getElementById("question")
+        .innerText = current.q;
+
+
+    document
+        .getElementById("counter")
+        .innerText =
+        "Pytanie " +
+        used.length +
+        " / " +
+        maxQ;
+
+
+    // Mieszanie odpowiedzi
+
+    let arr = [
+
+        {
+            txt: current.a,
+            correct: true
+        },
+
+        {
+            txt: current.b,
+            correct: false
+        },
+
+        {
+            txt: current.c,
+            correct: false
+        },
+
+        {
+            txt: current.d,
+            correct: false
+        }
+
+    ];
+
+
+    arr.sort(
+        () => Math.random() - 0.5
+    );
+
+
+    let ansDiv =
+        document.getElementById("answers");
+
+    ansDiv.innerHTML = "";
+
+
+    arr.forEach(a => {
+
+        let btn =
+            document.createElement("div");
+
+        btn.classList.add("btn");
+
+        btn.innerText = a.txt;
+
+        btn.onclick =
+            () => answer(a.correct, btn);
+
+        ansDiv.appendChild(btn);
+
+    });
+
+}
+
+
+// ODPOWIEDŹ
+function answer(correct, btn){
+
+    let buttons =
+        document.querySelectorAll(".btn");
+
+    buttons.forEach(
+        b => b.style.pointerEvents = "none"
+    );
+
+
+    if(correct){
+
+        btn.classList.add("correct");
+
+        score++;
+
+
+        dawid108 =
+            parseInt(dawid108) + 12;
+
+        localStorage.setItem(
+            "dawid108",
+            dawid108
+        );
+
+
+        biologia =
+            parseInt(biologia) + 12;
+
+        localStorage.setItem(
+            "biologia",
+            biologia
+        );
+
+
+        updateStats();
+
+
+        setTimeout(
+            () => nextQuestion(),
+            1500
+        );
+
+
+    }else{
+
+        btn.classList.add("wrong");
+
+
+        // Pokaż poprawną odpowiedź
+
+        buttons.forEach(b => {
+
+            if(
+                b.innerText === current.a
+            ){
+                b.classList.add("correct");
+            }
+
+        });
+
+
+        life--;
+
+        updateStats();
+
+
+        if(life <= 0){
+
+            setTimeout(
+                () => gameOver(),
+                6000
+            );
+
+        }else{
+
+            setTimeout(
+                () => nextQuestion(),
+                5000
+            );
+
+        }
+
+    }
+
+}
+
+
+// WYGRANA
+function win(){
+
+    document
+        .getElementById("game")
+        .classList.add("hidden");
+
+    document
+        .getElementById("endScreen")
+        .classList.remove("hidden");
+
+    document
+        .getElementById("endTitle")
+        .innerText =
+        "Wygrałeś!";
+
+    endScreen();
+
+}
+
+
+// KONIEC GRY
+function gameOver(){
+
+    document
+        .getElementById("game")
+        .classList.add("hidden");
+
+    document
+        .getElementById("endScreen")
+        .classList.remove("hidden");
+
+    document
+        .getElementById("endTitle")
+        .innerText =
+        "Koniec gry";
+
+    endScreen();
+
+}
+
+
+// EKRAN KOŃCOWY
+function endScreen(){
+
+    document
+        .getElementById("finalScore")
+        .innerText = score;
+
+
+    if(score > record){
+
+        record = score;
+
+        localStorage.setItem(
+            "szkola",
+            record
+        );
+
+    }
+
+
+    document
+        .getElementById("record")
+        .innerText = record;
+
+
+    document
+        .getElementById("dawid108")
+        .innerText = dawid108;
+
+}
+
+
+newGame();
+
+</script>
+
+</body>
+</html>
