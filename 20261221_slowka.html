@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Słówka na Angielski</title>
+
+    <link rel="icon" href="dawi108.png" type="image/png">
+    <link rel="manifest" href="20251203_manifest.json">
+    <link rel="stylesheet" href="20260323_style.css">
+
+    <script src="script.js"></script>
+</head>
+
+<body>
+
+<div id="game">
+
+    <div id="stats">
+        <div>Życia: <span id="life">9</span></div>
+        <div>Punkty: <span id="score">0</span></div>
+    </div>
+
+    <div class="category" id="category"></div>
+
+    <div class="question" id="question"></div>
+
+    <!-- WPISYWANIE ODPOWIEDZI -->
+    <div id="answers">
+
+        <input
+            type="text"
+            id="answerInput"
+            placeholder="Wpisz słówko po angielsku"
+            autocomplete="off"
+            autocapitalize="none"
+            spellcheck="false"
+        >
+
+        <button
+            id="checkButton"
+            onclick="checkAnswer()"
+        >
+            Sprawdź
+        </button>
+
+    </div>
+
+    <div id="result"></div>
+
+    <div id="counter"></div>
+
+</div>
+
+
+<div id="endScreen" class="hidden">
+
+    <h2 id="endTitle"></h2>
+
+    <p>
+        Twój wynik:
+        <span id="finalScore"></span>
+    </p>
+
+    <p>
+        Twój rekord:
+        <span id="record"></span>
+    </p>
+
+    <p>
+        Suma punktów:
+        <span id="dawid108"></span>
+    </p>
+
+    <button onclick="newGame()">
+        Nowa Gra
+    </button>
+
+</div>
+
+
+<script>
+
+let questions = [
+  {cat:"Angielski", q:"zanieczyszczenie powietrza", a:"air pollution", b:"water shortage", c:"noise barrier", d:"soil erosion"},
+  {cat:"Angielski", q:"topnienie lodów Arktyki", a:"Arctic warming", b:"polar cooling", c:"glacier drift", d:"winter freeze"},
+  {cat:"Angielski", q:"ślad węglowy", a:"carbon footprint", b:"oxygen balance", c:"energy savings", d:"ozone thinning"},
+  {cat:"Angielski", q:"zmiany klimatyczne", a:"climate change", b:"weather report", c:"season shift", d:"storm warning"},
+  {cat:"Angielski", q:"wylesienie", a:"deforestation", b:"reforestation", c:"desertification", d:"conservation"},
+  {cat:"Angielski", q:"niszczenie raf koralowych", a:"destruction of coral reefs", b:"protection of ocean trenches", c:"expansion of coastal lagoons", d:"restoration of kelp forests"},
+  {cat:"Angielski", q:"ekologiczny, przyjazny dla środowiska", a:"environmentally friendly", b:"economically profitable", c:"technologically advanced", d:"industrially developed"},
+  {cat:"Angielski", q:"paliwa kopalne", a:"fossil fuels", b:"solar panels", c:"wind turbines", d:"bio biofuels"},
+  {cat:"Angielski", q:"globalne ocieplenie", a:"global warming", b:"local cooling", c:"ocean currents", d:"acid rainfall"},
+  {cat:"Angielski", q:"gazy cieplarniane", a:"greenhouse gases", b:"exhaust fumes", c:"noble metals", d:"toxic liquids"},
+  {cat:"Angielski", q:"zagrożenie, niebezpieczeństwo", a:"hazard", b:"safety", c:"relief", d:"reward"},
+  {cat:"Angielski", q:"pokrywa lodowa", a:"ice cap", b:"sea fog", c:"mud pit", d:"ash cloud"},
+  {cat:"Angielski", q:"intensywny chów zwierząt", a:"intensive animal farming", b:"extensive organic forestry", c:"sustainable marine fishing", d:"traditional crop rotation"},
+  {cat:"Angielski", q:"wysypiska śmieci", a:"landfill sites", b:"recycling bins", c:"nature parks", d:"harbor docks"},
+  {cat:"Angielski", q:"flora i fauna morska", a:"marine life", b:"desert flora", c:"urban waste", d:"rocky soil"},
+  {cat:"Angielski", q:"topnieć, rozpuszczać się", a:"melt", b:"freeze", c:"solidify", d:"evaporate"},
+  {cat:"Angielski", q:"nielegalne wysypisko śmieci", a:"open dumping", b:"safe sorting", c:"deep burial", d:"clean burning"},
+  {cat:"Angielski", q:"przeludnienie", a:"overpopulation", b:"underemployment", c:"deforestation", d:"urbanization"},
+  {cat:"Angielski", q:"zła gospodarka odpadami", a:"poor waste management", b:"smart energy storage", c:"clean water supply", d:"strict air monitoring"},
+  {cat:"Angielski", q:"odnawialne źródła energii", a:"renewable energy sources", b:"nonrenewable fossil fuels", c:"hazardous chemical waste", d:"conventional power grids"},
+  {cat:"Angielski", q:"poziom morza", a:"sea level", b:"tide pool", c:"wave crest", d:"deep trench"},
+  {cat:"Angielski", q:"elektrownia słoneczna", a:"solar farm", b:"coal mine", c:"oil rig", d:"gas plant"},
+  {cat:"Angielski", q:"zagrożenie dla środowiska", a:"threat to the environment", b:"benefit to the economy", c:"relief for the climate", d:"guide to the wildlife"},
+  {cat:"Angielski", q:"toksyczne chemikalia", a:"toxic chemicals", b:"natural minerals", c:"pure vitamins", d:"clean solvents"},
+  {cat:"Angielski", q:"ugasić ogień", a:"put out a fire", b:"start a blaze", c:"feed a flame", d:"light a match"},
+  {cat:"Angielski", q:"podejście do czegoś", a:"approach to sth", b:"distance from sth", c:"escape from sth", d:"answer to sb"},
+  {cat:"Angielski", q:"w wyniku czegoś", a:"as a result of sth", b:"in spite of sth", c:"for fear of sth", d:"in place of sth"},
+  {cat:"Angielski", q:"upalny", a:"baking hot", b:"freezing cold", c:"mildly warm", d:"lightly damp"},
+  {cat:"Angielski", q:"być wyposażonym w coś", a:"be equipped with sth", b:"be deprived of sth", c:"be accused of sth", d:"be famous for sth"},
+  {cat:"Angielski", q:"kupować mniej produktów", a:"buy fewer products", b:"sell more items", c:"order extra goods", d:"waste extra food"},
+  {cat:"Angielski", q:"przyczepa kempingowa", a:"caravan", b:"tractor", c:"ferry", d:"subway"},
+  {cat:"Angielski", q:"narzekać na coś", a:"complain about sth", b:"apologize for sth", c:"brag about sth", d:"rely upon sth"},
+  {cat:"Angielski", q:"radzić sobie z czymś", a:"cope with", b:"give up", c:"run out", d:"fall for"},
+  {cat:"Angielski", q:"ograniczać zużycie energii", a:"cut down on energy use", b:"speed up on fuel burn", c:"take up on heat loss", d:"keep up on grid load"},
+  {cat:"Angielski", q:"przesadny, zbyt daleko idący", a:"far-fetched", b:"short-lived", c:"well-known", d:"down-to-earth"},
+  {cat:"Angielski", q:"iść na marsz protestacyjny", a:"go on a protest march", b:"take on a night shift", c:"join in a charity run", d:"set up a trade fair"},
+  {cat:"Angielski", q:"uprawiać własne warzywa", a:"grow your own vegetables", b:"import your own spices", c:"store your own timber", d:"pack your own lunches"},
+  {cat:"Angielski", q:"fala upałów", a:"heatwave", b:"snowfall", c:"landslide", d:"hailstorm"},
+  {cat:"Angielski", q:"fabryka, zakład przemysłowy", a:"industrial plant", b:"commercial bank", c:"public library", d:"medical clinic"},
+  {cat:"Angielski", q:"instalować panele słoneczne", a:"install solar panels", b:"remove wind blades", c:"repair gas meters", d:"clean roof gutters"},
+  {cat:"Angielski", q:"ocieplać domy", a:"insulate houses", b:"demolish blocks", c:"decorate rooms", d:"ventilate attics"},
+  {cat:"Angielski", q:"inwestować w coś", a:"invest in sth", b:"borrow from sth", c:"steal from sth", d:"cancel on sth"},
+  {cat:"Angielski", q:"zwracać się do kogoś o coś", a:"look to sb for sth", b:"turn on sb for sth", c:"get at sb for sth", d:"put off sb for sth"},
+  {cat:"Angielski", q:"zrobić krok naprzód w czymś", a:"make a step forward in sth", b:"take a break away from sth", c:"make a fuss over sth", d:"find a fault with sth"},
+  {cat:"Angielski", q:"przygotować się do czegoś", a:"prepare for sth", b:"recover from sth", c:"protest at sth", d:"benefit from sth"},
+  {cat:"Angielski", q:"ochrona środowiska", a:"protecting the environment", b:"polluting the atmosphere", c:"expanding the suburbs", d:"draining the wetlands"},
+  {cat:"Angielski", q:"wykorzystywać materiały wtórne", a:"recycle waste", b:"dump rubbish", c:"burn timber", d:"hoard scrap"},
+  {cat:"Angielski", q:"oszczędzać wodę", a:"save water", b:"waste fuel", c:"spoil soil", d:"heat air"},
+  {cat:"Angielski", q:"rzecznik / rzeczniczka", a:"spokesperson", b:"landowner", c:"caretaker", d:"auditor"},
+  {cat:"Angielski", q:"zaprzestać używania plastikowych toreb", a:"stop using plastic bags", b:"start selling paper cups", c:"keep buying glass jars", d:"enjoy making cloth boxes"},
+  {cat:"Angielski", q:"wzmacniać wały nadmorskie", a:"strengthen sea defences", b:"weaken river bridges", c:"shorten harbor piers", d:"widen sandy beaches"},
+  {cat:"Angielski", q:"rzeczy, coś", a:"stuff", b:"void", c:"none", d:"zero"},
+  {cat:"Angielski", q:"postęp technologiczny", a:"technological advances", b:"agricultural setbacks", c:"economic recessions", d:"cultural barriers"},
+  {cat:"Angielski", q:"kompletnie nic", a:"zilch", b:"plenty", c:"loads", d:"tons"},
+  {cat:"Angielski", q:"przemytnik kości słoniowej", a:"ivory smuggler", b:"timber ranger", c:"coral diver", d:"safari guide"}
+];
+
+let current = 0;
+let life = 9;
+let score = 0;
+let used = [];
+let maxQ = questions.length;
+
+let record =
+    localStorage.getItem("szkola") || 0;
+
+let dawid108 =
+    localStorage.getItem("dawid108") || 0;
+
+let angielski =
+    localStorage.getItem("angielski") || 0;
+
+let canAnswer = true;
+
+function newGame(){
+
+    life = 9;
+    score = 0;
+    used = [];
+    canAnswer = true;
+
+    document
+        .getElementById("endScreen")
+        .classList.add("hidden");
+
+    document
+        .getElementById("game")
+        .classList.remove("hidden");
+
+    updateStats();
+
+    nextQuestion();
+}
+
+function updateStats(){
+
+    document.getElementById("life").innerText = life;
+
+    document.getElementById("score").innerText = score;
+
+}
+
+function speakAnswer(){
+
+    if(!("speechSynthesis" in window)){
+        return;
+    }
+
+    speechSynthesis.cancel();
+
+    let text = current.a;
+
+    let utterance =
+        new SpeechSynthesisUtterance(text);
+
+    utterance.lang = "en-US";
+
+    utterance.rate = 0.85;
+
+    utterance.pitch = 1;
+
+    speechSynthesis.speak(utterance);
+}
+
+
+function nextQuestion(){
+
+    if(used.length === maxQ){
+        return win();
+    }
+
+    let id;
+
+    do{
+
+        id =
+            Math.floor(
+                Math.random() * maxQ
+            );
+
+    }
+
+    while(used.includes(id));
+
+    used.push(id);
+
+    current = questions[id];
+
+    canAnswer = true;
+
+
+    document
+        .getElementById("category")
+        .innerText = current.cat;
+
+
+    document
+        .getElementById("question")
+        .innerText = current.q;
+
+
+    document
+        .getElementById("counter")
+        .innerText =
+        "Pytanie " +
+        used.length +
+        " / " +
+        maxQ;
+
+
+    let input =
+        document.getElementById("answerInput");
+
+    input.value = "";
+
+    input.disabled = false;
+
+    input.focus();
+
+
+    document
+        .getElementById("checkButton")
+        .disabled = false;
+
+
+    document
+        .getElementById("result")
+        .innerText = "";
+
+
+    document
+        .getElementById("result")
+        .className = "";
+
+
+
+    setTimeout(
+        () => speakAnswer(),
+        300
+    );
+
+}
+
+function checkAnswer(){
+
+    if(!canAnswer){
+        return;
+    }
+
+    let input =
+        document.getElementById("answerInput");
+
+    let userAnswer =
+        input.value.trim();
+
+    if(userAnswer === ""){
+        input.focus();
+        return;
+    }
+
+
+    canAnswer = false;
+
+    input.disabled = true;
+
+    document
+        .getElementById("checkButton")
+        .disabled = true;
+
+
+
+    let user =
+        userAnswer.toLowerCase();
+
+    let correctAnswer =
+        current.a.trim().toLowerCase();
+
+
+    if(user === correctAnswer){
+
+        correctAnswerAction();
+
+    }else{
+
+        wrongAnswerAction();
+
+    }
+
+}
+
+
+function correctAnswerAction(){
+
+    document
+        .getElementById("result")
+        .innerHTML =
+        "✅ <b>Poprawnie!</b>";
+
+    document
+        .getElementById("result")
+        .className =
+        "resultCorrect";
+
+
+    score++;
+
+
+    dawid108 =
+        parseInt(dawid108) + 11;
+
+    localStorage.setItem(
+        "dawid108",
+        dawid108
+    );
+
+
+    angielski =
+        parseInt(angielski) + 11;
+
+    localStorage.setItem(
+        "angielski",
+        angielski
+    );
+
+
+    updateStats();
+
+
+    setTimeout(
+        () => nextQuestion(),
+        1500
+    );
+
+}
+
+
+function wrongAnswerAction(){
+
+    document
+        .getElementById("result")
+        .innerHTML =
+        "❌ <b>Źle!</b><br>" +
+        "Poprawna odpowiedź: <strong>" +
+        current.a +
+        "</strong>";
+
+
+    document
+        .getElementById("result")
+        .className =
+        "resultWrong";
+
+
+    life--;
+
+    updateStats();
+
+
+    setTimeout(
+        () => speakAnswer(),
+        500
+    );
+
+
+    if(life <= 0){
+
+        setTimeout(
+            () => gameOver(),
+            6000
+        );
+
+    }else{
+
+        setTimeout(
+            () => nextQuestion(),
+            5000
+        );
+
+    }
+
+}
+
+
+document
+    .getElementById("answerInput")
+    .addEventListener(
+        "keydown",
+        function(event){
+
+            if(event.key === "Enter"){
+                checkAnswer();
+            }
+
+        }
+    );
+
+
+function win(){
+
+    document
+        .getElementById("game")
+        .classList.add("hidden");
+
+    document
+        .getElementById("endScreen")
+        .classList.remove("hidden");
+
+    document
+        .getElementById("endTitle")
+        .innerText =
+        "Wygrałeś!";
+
+    endScreen();
+
+}
+
+
+
+function gameOver(){
+
+    document
+        .getElementById("game")
+        .classList.add("hidden");
+
+    document
+        .getElementById("endScreen")
+        .classList.remove("hidden");
+
+    document
+        .getElementById("endTitle")
+        .innerText =
+        "Koniec gry";
+
+    endScreen();
+
+}
+
+
+function endScreen(){
+
+    document
+        .getElementById("finalScore")
+        .innerText = score;
+
+
+    if(score > record){
+
+        record = score;
+
+        localStorage.setItem(
+            "szkola",
+            record
+        );
+
+    }
+
+
+    document
+        .getElementById("record")
+        .innerText = record;
+
+
+    document
+        .getElementById("dawid108")
+        .innerText = dawid108;
+
+}
+
+
+newGame();
+
+</script>
+
+</body>
+</html>
