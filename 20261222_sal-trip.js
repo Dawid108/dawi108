@@ -1,7 +1,7 @@
 // Rejestracja Service Workera
 if ("serviceWorker" in navigator && location.protocol !== "file:") {
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./sw.js").catch(error => {
+    navigator.serviceWorker.register("./20261225_sw.js").catch(error => {
       console.info("Nie udało się uruchomić trybu offline:", error);
     });
   });
