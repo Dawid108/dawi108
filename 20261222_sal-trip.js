@@ -1,36 +1,11 @@
-/* SAL TRIP: ten sam plik obsługuje stronę i Service Workera, aby projekt miał tylko 3 pliki. */
-if (typeof ServiceWorkerGlobalScope !== "undefined" && self instanceof ServiceWorkerGlobalScope) {
-  const CACHE_NAME = "sal-trip-v1";
-  const FILES = ["./", "./index.html", "./style.css", "./script.js"];
-  self.addEventListener("install", event => {
-    event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(FILES)));
-    self.skipWaiting();
+// Rejestracja Service Workera
+if ("serviceWorker" in navigator && location.protocol !== "file:") {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js").catch(error => {
+      console.info("Nie udało się uruchomić trybu offline:", error);
+    });
   });
-  self.addEventListener("activate", event => {
-    event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(key => key !== CACHE_NAME).map(key => caches.delete(key)))));
-    self.clients.claim();
-  });
-  self.addEventListener("fetch", event => {
-    if (event.request.method !== "GET") return;
-    event.respondWith(caches.match(event.request).then(cached => {
-      if (cached) return cached;
-      return fetch(event.request).then(response => {
-        if (response && response.status === 200 && new URL(event.request.url).origin === self.location.origin) {
-          const copy = response.clone();
-          caches.open(CACHE_NAME).then(cache => cache.put(event.request, copy));
-        }
-        return response;
-      }).catch(() => caches.match("./index.html"));
-    }));
-  });
-} else {
-  // Rejestracja trybu offline. Service Worker działa na HTTPS (np. GitHub Pages) lub localhost.
-  if ("serviceWorker" in navigator && location.protocol !== "file:") {
-    window.addEventListener("load", () => navigator.serviceWorker.register("./script.js").catch(() => {
-      console.info("Tryb offline wymaga hostingu HTTPS lub localhost.");
-    }));
-  }
-
+}
   const $ = selector => document.querySelector(selector);
   const $$ = selector => [...document.querySelectorAll(selector)];
 
@@ -197,4 +172,3 @@ if (typeof ServiceWorkerGlobalScope !== "undefined" && self instanceof ServiceWo
   });
   renderStats();
   showQuestion();
-}
